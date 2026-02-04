@@ -1,0 +1,11 @@
+/camera_driver1:
+  ros__parameters:
+    usb_device: "/dev/ttyACM0"
+    fps: 30
+    simulation_mode: true
+
+/camera_driver2:
+  ros__parameters:
+    usb_device: "/dev/ttyACM0"
+    fps: 60
+    simulation_mode: false
