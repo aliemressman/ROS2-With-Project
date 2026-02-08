@@ -1,19 +1,22 @@
-# ROS2 Robot Project
+# ROS2 Robotik Proje
 
-Bu proje, ROS2 (Robot Operating System 2) kullanarak robotik uygulamalar geliştirmek için tasarlanmış kapsamlı bir yazılım çerçevesidir. C++ ve Python dillerinde yazılmış modüler paketlerden oluşmaktadır.
+Bu proje, ROS2 (Robot Operating System 2) kullanarak robotik uygulamalar geliştirmek için tasarlanmış kapsamlı ve profesyonel bir yazılım çerçevesidir. C++ ve Python dillerinde yazılmış modüler paketlerden oluşmaktadır.
 
 ## 📋 Proje Yapısı
 
 ### 1. **my_robot_interfaces**
-Özel ROS2 mesaj ve servis tanımlamalarını içeren paket.
+Özel ROS2 mesaj ve servis tanımlamalarını içeren paket. Tüm paketler tarafından kullanılan merkezi veri yapılarını tanımlar.
 
 **Mesajlar (msg):**
 - `HardwareStatus.msg` - Donanım durumu bilgisini taşıyan mesaj
 - `LedPanelState.msg` - LED panel durumu tanımı
+- `Turtle.msg` - Kaplumbağa bilgisini taşıyan mesaj
+- `TurtleArray.msg` - Kaplumbağa dizisini taşıyan mesaj
 
 **Servisler (srv):**
 - `ComputeRectangleArea.srv` - Dikdörtgen alanını hesaplayan servis
 - `SetLed.srv` - LED kontrolü yapan servis
+- `CatchTurtle.srv` - Kaplumbağa yakalama servisi
 
 ### 2. **my_cpp_pkg**
 C++ dilinde yazılmış ROS2 düğümlerini içeren paket.
@@ -59,7 +62,35 @@ Python dilinde yazılmış ROS2 düğümlerini içeren paket.
 **Şablonlar:**
 - `template_python_node.py` - Yeni Python düğümleri için başlangıç şablonu
 
-### 4. **yaml_params**
+### 4. **my_robot_bringup**
+Tüm ROS2 uygulamalarını başlatmak için launch dosyalarını ve konfigürasyonları içeren paket.
+
+**Launch Dosyaları:**
+- `number_app.launch.py` - Sayı yayıncı/abone uygulaması (Python)
+- `number_app.launch.xml` - Sayı yayıncı/abone uygulaması (XML)
+- `number_app_from_python.launch.xml` - Python launch dosyasını XML'den çağırma
+- `robot_news_station.launch.xml` - Robot haber istasyonu uygulaması
+- `turtlesim_catch_them_all.launch.xml` - Kaplumbağa avı oyunu uygulaması
+
+**Konfigürasyon Dosyaları:**
+- `number_app.yaml` - Sayısal uygulama parametreleri
+- `robot_news_station.yaml` - Robot haber istasyonu parametreleri
+- `catch_them_all_config.yaml` - Kaplumbağa avı oyunu parametreleri
+
+### 5. **turtlesim_catch_them_all**
+TurtleSim kullanarak kaplumbağa avı oyununu uygulayan eğitim projesi.
+
+**Modüller:**
+- `turtle_controller.py` - Kaplumbağa kontrolörü (hedefteki kaplumbağayı yakalar)
+- `turtle_spawner.py` - Rastgele kaplumbağaları belirli aralıklarla oluşturan spawn sistemi
+
+**Özellikler:**
+- Rastgele kaplumbağa spawning
+- En yakın veya sıradaki kaplumbağayı hedefleme
+- Dinamik yapılandırma parametreleri
+- Servis tabanlı iletişim
+
+### 6. **yaml_params**
 ROS2 parametreleri için YAML konfigürasyon dosyaları.
 
 **Dosyalar:**
@@ -169,35 +200,58 @@ Bu proje aşağıdaki konuları öğrenmek ve uygulamak için tasarlanmıştır:
 │  ─────────────────        │  ──────────────   │  ───────────  │
 │  • robot_news_station     │  • add_ints_srv   │  • camera.y  │
 │  • camera_driver          │  • led_panel_srv  │  • numbers.y │
-│  • hw_status_pub          │                   │              │
+│  • hw_status_pub          │  • catch_turtle   │              │
 ├─────────────────────────────────────────────────────────────┤
 │  Subscriber Nodes         │  Client Nodes     │              │
 │  ─────────────────        │  ──────────────   │              │
 │  • smartphone             │  • add_ints_cli   │              │
 │  • battery_monitor        │  • led_panel_cli  │              │
+│  • turtle_controller      │  • turtle_spawner │              │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## 📝 Lisans
+## 🎮 Proje Örnekleri
 
-Bu proje Apache License 2.0 altında lisanslanmıştır.
+### Kaplumbağa Avı Oyunu (Turtle Catch Game)
+ROS2'nin güçlü özelliklerini göstermek için geliştirilen interaktif bir oyun.
 
-## 👤 Yazar
+**Nasıl Çalışır:**
+1. `turtle_spawner` düğümü rastgele konumlarda kaplumbağaları oluşturur
+2. `turtle_controller` düğümü en yakın (veya ilk) kaplumbağayı hedefler
+3. TurtleSim simülasyonunda ana kaplumbağa hedef kaplumbağayı avlamaya çalışır
+4. Başarılı yakalama durumunda hedef kaplumbağa yok edilir
 
-**Aliemresisman**
-- Email: aliemresisman@gmail.com
-- GitHub: [@aliemressman](https://github.com/aliemressman)
+**Çalıştırma:**
+```bash
+ros2 launch my_robot_bringup turtlesim_catch_them_all.launch.xml
+```
 
-## 🤝 Katkı
+### Sayı Yayıncı/Abone Uygulaması
+Temel Pub-Sub (Publisher-Subscriber) desenini gösteren basit uygulamalar.
 
-Bu projeye katkı yapmak istiyorsanız, lütfen bir Pull Request gönderin. Büyük değişiklikler için önce bir Issue açarak değişiklikleri tartışmayı göz önünde bulundurun.
+**Çalıştırma (Launch ile):**
+```bash
+ros2 launch my_robot_bringup number_app.launch.xml
+```
 
-## 📞 İletişim & Destek
+### Robot Haber İstasyonu
+Birden fazla robot örneğini paralel olarak çalıştıran uygulama.
 
-Sorularınız veya önerileriniz için lütfen GitHub Issues bölümünü kullanın.
+**Çalıştırma:**
+```bash
+ros2 launch my_robot_bringup robot_news_station.launch.xml
+```
 
----
+## 📊 Gelişmiş Özellikler
 
-**Son Güncelleme:** 2026-02-04
+✅ **Asenkron Servis Çağrıları** - `functools.partial` ile callback-based servis çağrıları
+✅ **Dinamik Parametreler** - YAML dosyalarından parametreleri yükleme
+✅ **Namespace & Remapping** - Birden fazla düğümü bir arada çalıştırma
+✅ **Timer-based Loops** - Periyodik kontrol döngüleri
+✅ **Msg/Srv Tanımlamaları** - Özel veri yapıları
+✅ **Launch Files** - Python ve XML tabanlı başlatma sistemleri
+
+**Son Güncelleme:** 2026-02-08
+**Proje Durumu:** ✅ Tamamlandı
 
 ⭐ Faydalı bulduysanız, lütfen bu projeye star vermeyi unutmayın!
